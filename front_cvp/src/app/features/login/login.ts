@@ -3,8 +3,9 @@ import { InputLogin } from './components/input/input-login';
 import { ConfirmButton } from '../../shared/button/confirm/confirm-button';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Auth, CredentialsLogin, ResponseLogin } from '../../repo/auth/auth';
+import { Auth, CredentialsLogin, ResponseLogin, TokenDatas } from '../../repo/auth/auth';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { jwtDecode } from "jwt-decode";
 
 interface InputData {
   id: string;
@@ -100,13 +101,17 @@ export class Login {
     this.isLoadingHidden.set(true);
     
     if (!(auth instanceof HttpErrorResponse) && auth !== false) {
-      localStorage.setItem("token", auth.token);
-      localStorage.setItem("accountName", auth.name);
-      localStorage.setItem("accountId", auth.id.toString());
-      localStorage.setItem("accountEmail", auth.email);
-      localStorage.setItem("accountPhoto", auth.photo);
+      const accountDatas: TokenDatas = jwtDecode(auth.token);
 
-      this.nameLogin.set(auth.name);
+      localStorage.setItem("token", auth.token);
+      localStorage.setItem("accountName", accountDatas.name);
+      localStorage.setItem("accountId", accountDatas.sub.toString());
+      localStorage.setItem("accountEmail", accountDatas.email);
+      localStorage.setItem("accountRole", accountDatas.role);
+      localStorage.setItem("accountPhoto", auth.photo);
+      localStorage.setItem("mustChangePassword", auth.must_change_password.toString());
+
+      this.nameLogin.set(accountDatas.name);
       this.isSuccessLogin.set(true);
       
       setTimeout(() => {

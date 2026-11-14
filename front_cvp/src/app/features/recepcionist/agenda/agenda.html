@@ -55,8 +55,8 @@
                 }
                 @else {
                 @for (consultations of consultationsPreviewData(); track consultations.hour; let i = $index) {
-                <li #consultation class="min-w-full snap-center 
-                lg:snap-end
+                <li #consultation class="min-w-full snap-center pb-26 
+                lg:snap-end lg:pb-4
                 xl:min-w-[48%] 2xl:min-w-[32%]">
                     <app-consultations-table #consultationTable
                         [consultationsData]="consultations" [index]="i">

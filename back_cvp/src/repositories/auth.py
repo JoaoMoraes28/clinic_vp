@@ -10,23 +10,38 @@ from src.schemas.auth import CreateAuth
 
 
 def valide_credentials(db: Session, datas: CreateAuth):
-    script_doctor = select(Doctor.id, Doctor.name, Doctor.password, Doctor.email, Doctor.photo).where(
-        Doctor.email == datas.email
-    )
+    script_doctor = select(
+        Doctor.id,
+        Doctor.name,
+        Doctor.password,
+        Doctor.email,
+        Doctor.photo,
+        Doctor.must_change_password,
+    ).where(Doctor.email == datas.email)
 
     doctor = db.execute(script_doctor).mappings().first()
 
     if not doctor:
         script_recepcionist = select(
-            Recepcionist.id, Recepcionist.name, Recepcionist.password, Recepcionist.photo, Recepcionist.email
+            Recepcionist.id,
+            Recepcionist.name,
+            Recepcionist.password,
+            Recepcionist.photo,
+            Recepcionist.email,
+            Recepcionist.must_change_password,
         ).where(Recepcionist.email == datas.email)
 
         recepcionist = db.execute(script_recepcionist).mappings().first()
 
         if not recepcionist:
-            script_admin = select(Admin.id, Admin.name, Admin.password, Admin.email, Admin.photo).where(
-                Admin.email == datas.email
-            )
+            script_admin = select(
+                Admin.id,
+                Admin.name,
+                Admin.password,
+                Admin.email,
+                Admin.photo,
+                Admin.must_change_password,
+            ).where(Admin.email == datas.email)
 
             admin = db.execute(script_admin).mappings().first()
 

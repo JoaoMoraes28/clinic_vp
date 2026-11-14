@@ -13,11 +13,7 @@ import { Patient, PatientPreview } from '../../../repo/patient/patient';
 import { OutputLoading } from '../../../layout/loading-response/components/output-loading/output-loading';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ValideResponseApi } from '../../../services/valide-response/valide-response-api';
-
-export interface DataInformationLabel {
-  label: string;
-  value: string | number | null;
-}
+import { DataInformationLabel } from '../../../shared/information-label/information-label';
 
 @Component({
   imports: [InputSearchPatient, AddPatientButton, PatientCard, PatientDatas, ScheduleConsultation, OutputLoading],

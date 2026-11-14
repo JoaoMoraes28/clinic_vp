@@ -1,5 +1,5 @@
-<div (click)="closeOnClickModalOptionsSelect($event)" class="px-4 md:px-12
-        lg:py-8
+<div (click)="closeOnClickModalOptionsSelect($event)" class="px-4 pb-24 md:px-12
+        lg:py-8 lg:pb-0
         2xl:px-24">
     <header class="flex justify-center items-center">
         <button type="button" (click)="closeModalRegisterPatient()"
@@ -156,7 +156,9 @@
         </section>
 
         <div class="flex justify-center items-center w-full h-28">
-            <div class="w-full h-14">
+            <div class="w-full h-14
+            lg:w-2/3 lg:h-auto lg:aspect-16/2
+            2xl:w-1/2 2xl:aspect-16/1.5">
                 <app-confirm-button [buttonLabel]="'Cadastrar'" [buttonType]="'submit'">
                 </app-confirm-button>
             </div>

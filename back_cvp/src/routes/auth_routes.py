@@ -13,9 +13,22 @@ from src.schemas.auth import ResponseAuth
 from src.schemas.auth import ChangePassword
 from src.schemas.return_messages_standart import ReturnMessageStandard
 
+from src.schemas.auth import ResponseProfileDatas
+
 from src.security.jwt import valide_token
 
 auth_employee_routes = APIRouter(prefix="/auth", tags=["Autenticação"])
+
+
+@auth_employee_routes.get(
+    "/me",
+    response_model=ResponseProfileDatas,
+    status_code=status.HTTP_200_OK,
+)
+def get_recepcionist_profile(
+    employee: Annotated[dict, Depends(valide_token)], db: Session = Depends(get_db)
+):
+    return controller_auth.get_profile_datas(db, int(employee["id"]), employee["role"])
 
 
 @auth_employee_routes.post(

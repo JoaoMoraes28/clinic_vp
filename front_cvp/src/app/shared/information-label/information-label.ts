@@ -1,5 +1,9 @@
 import { Component, input } from '@angular/core';
-import { DataInformationLabel } from '../../features/recepcionist/patients/patients';
+
+export interface DataInformationLabel {
+  label: string;
+  value: string | number | Date|  null;
+}
 
 @Component({
   imports: [],

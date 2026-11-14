@@ -8,12 +8,17 @@ from src.security.jwt import create_access_token
 
 from src.schemas.auth import CreateAuth
 from src.schemas.auth import ResponseQueryAuth
+from src.schemas.auth import ResponseProfileDatas
 from src.schemas.auth import ChangePassword
 
 from src.database.models.doctor import Doctor
 from src.database.models.recepcionist import Recepcionist
 from src.database.models.admin import Admin
 from src.database.connection import Base
+
+from src.services import recepcionist as controller_recepcionist
+from src.services import doctor as controller_doctor
+from src.services import admin as controller_admin
 
 from src.exception.exceptions import raise_invalid_credentials
 from src.exception.exceptions import raise_error_data_base
@@ -44,7 +49,33 @@ def get_auth_credentials(db: Session, datas: CreateAuth):
     return {
         "photo": result["employee"]["photo"],
         "token": token,
+        "must_change_password": result["employee"]["must_change_password"]
     }
+
+
+def get_profile_datas(db: Session, id: int, role: str):
+    profileDatas = None
+    type = ""
+
+    match role:
+        case "admin":
+            type = "admin"
+            profileDatas = controller_admin.get_admin_id(db, id)
+
+        case "doctor":
+            type = "doctor"
+            profileDatas = controller_doctor.get_doctor_id(db, id)
+
+        case "recepcionist":
+            type = "recepcionist"
+            profileDatas = controller_recepcionist.get_recepcionist_id(db, id)
+
+    if not profileDatas:
+        raise_not_found("doctor", id)
+
+    response = ResponseProfileDatas(role=type, employee=profileDatas)
+
+    return response
 
 
 def verify_old_password(db: Session, id: int, model: type[Base]):

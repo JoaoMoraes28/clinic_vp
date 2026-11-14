@@ -6,9 +6,10 @@ import { ResponseMessage } from '../response-message/response-message';
 import { LoadingResponse } from '../loading-response/loading-response/loading-response';
 import { filter } from 'rxjs';
 import { Navigation } from '../../services/navigation/navigation';
+import { MustChangePassword } from '../must-change-password/must-change-password';
 
 @Component({
-  imports: [RouterOutlet, SideBar, NavBarMobile, ResponseMessage, LoadingResponse],
+  imports: [RouterOutlet, SideBar, NavBarMobile, ResponseMessage, LoadingResponse, MustChangePassword],
   selector: 'app-main-layout',
   templateUrl: './main-layout.html',
 })
@@ -16,8 +17,18 @@ export class MainLayout implements OnInit {
   private readonly serviceNavigationIcons = inject(Navigation);
   private readonly router = inject(Router);
 
+  mustChangePassword = signal<string>("false");
+
+  closeChangePasswordAnswer(): void {
+    this.mustChangePassword.set("false");
+  }
+
   ngOnInit(): void {
-    this.serviceNavigationIcons.setActiveIcon(this.router.url)
+    this.serviceNavigationIcons.setActiveIcon(this.router.url);
+
+    const changePassword = localStorage.getItem("mustChangePassword");
+    console.log(changePassword)
+    if (changePassword) this.mustChangePassword.set(changePassword);
 
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)

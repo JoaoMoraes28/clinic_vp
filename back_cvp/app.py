@@ -22,6 +22,7 @@ from src.routes.medical_recipe_routes import medical_recipe_routes
 from src.routes.exame_routes import exame_routes
 from src.routes.auth_routes import auth_employee_routes
 from src.routes.admin import admin_routes
+from src.routes.email import email_routes
 
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError, OperationalError
@@ -60,6 +61,7 @@ app.include_router(medical_recipe_routes, prefix=API_PREFIX)
 app.include_router(exame_routes, prefix=API_PREFIX)
 app.include_router(auth_employee_routes, prefix=API_PREFIX)
 app.include_router(admin_routes, prefix=API_PREFIX)
+app.include_router(email_routes, prefix=API_PREFIX)
 
 
 @app.exception_handler(IntegrityError)
@@ -78,6 +80,7 @@ async def integrity_exception_handler(request: Request, exc: IntegrityError):
 
 @app.exception_handler(SQLAlchemyError)
 async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
+    print(exc)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={

@@ -1,11 +1,14 @@
 from pydantic import BaseModel
 
-from src.database.models.doctor import Doctor
+from src.schemas.admin import AdminResponse
+from src.schemas.recepcionist import RecepcionistResponseData
+from src.schemas.doctor import DoctorDataResponse
 
 
 class ResponseAuth(BaseModel):
     token: str
     photo: str | None
+    must_change_password: bool
 
 
 class ResponseQueryEmployee(BaseModel):
@@ -18,6 +21,10 @@ class ResponseQueryAuth(BaseModel):
     role: str
     employee: ResponseQueryEmployee
 
+
+class ResponseProfileDatas(BaseModel):
+    role: str
+    employee: AdminResponse | RecepcionistResponseData | DoctorDataResponse
 
 class CreateAuth(BaseModel):
     email: str

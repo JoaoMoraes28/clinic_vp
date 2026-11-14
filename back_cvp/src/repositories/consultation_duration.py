@@ -2,10 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import update, delete
 
 from src.database.models.consultation_duration import ConsultationDuration
-from src.database.models.views.consultation_duration_data import (
-    ConsultationDurationData,
-)
-
+from src.database.models.views.consultation_duration_data import ConsultationDurationData
 
 from src.schemas.consultation_duration import ConsultationDurationCreate
 
