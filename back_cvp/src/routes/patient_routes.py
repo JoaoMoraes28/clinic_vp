@@ -11,6 +11,7 @@ from src.schemas.patient import PatientWrite
 from src.schemas.patient import PatientPreview
 
 from src.security.jwt import valide_access_level_recepcionist
+from src.security.jwt import valide_acess_level_demo_recepcionist
 
 patient_routes = APIRouter(prefix="/patient", tags=["Pacientes"])
 
@@ -19,7 +20,7 @@ patient_routes = APIRouter(prefix="/patient", tags=["Pacientes"])
     "/",
     response_model=List[PatientPreview],
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(valide_access_level_recepcionist)],
+    dependencies=[Depends(valide_acess_level_demo_recepcionist)],
 )
 def get_patients(db: Session = Depends(get_db), active: bool = True):
     return controller.get_all_patients(db, active)
@@ -29,7 +30,7 @@ def get_patients(db: Session = Depends(get_db), active: bool = True):
     "/{patient_id}",
     response_model=PatientResponseData,
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(valide_access_level_recepcionist)],
+    dependencies=[Depends(valide_acess_level_demo_recepcionist)],
 )
 def get_patient_id(
     patient_id: int = Path(..., ge=1),

@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .doctor_address import DoctorAddress
     from .recepcionist_address import RecepcionistAddress
     from .admin_address import AdminAddress
+    from .demo_address import DemoAddress
 
 
 class UF(Base):
@@ -32,3 +33,5 @@ class UF(Base):
     )
 
     admin_address: Mapped[list["AdminAddress"]] = relationship(back_populates="uf")
+
+    demo_address: Mapped[list["DemoAddress"]] = relationship(back_populates="uf")

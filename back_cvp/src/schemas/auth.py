@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from src.schemas.admin import AdminResponse
 from src.schemas.recepcionist import RecepcionistResponseData
 from src.schemas.doctor import DoctorDataResponse
+from src.schemas.demo import DemoDataResponse
 
 
 class ResponseAuth(BaseModel):
@@ -24,7 +25,7 @@ class ResponseQueryAuth(BaseModel):
 
 class ResponseProfileDatas(BaseModel):
     role: str
-    employee: AdminResponse | RecepcionistResponseData | DoctorDataResponse
+    employee: AdminResponse | RecepcionistResponseData | DoctorDataResponse | DemoDataResponse
 
 class CreateAuth(BaseModel):
     email: str

@@ -62,3 +62,8 @@ def valide_access_level_recepcionist(current_employee = Depends(valide_token)):
 def valide_access_level_admin(current_employee = Depends(valide_token)):
     if not current_employee["role"] == "admin":
         raise_not_access()
+
+
+def valide_acess_level_demo_recepcionist(current_employee = Depends(valide_token)):
+    if current_employee["role"] not in ("admin", "demo", "recepcionist"):
+        raise_not_access()

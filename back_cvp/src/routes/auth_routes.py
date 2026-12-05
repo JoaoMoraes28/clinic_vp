@@ -25,7 +25,7 @@ auth_employee_routes = APIRouter(prefix="/auth", tags=["Autenticação"])
     response_model=ResponseProfileDatas,
     status_code=status.HTTP_200_OK,
 )
-def get_recepcionist_profile(
+def get_profile(
     employee: Annotated[dict, Depends(valide_token)], db: Session = Depends(get_db)
 ):
     return controller_auth.get_profile_datas(db, int(employee["id"]), employee["role"])

@@ -19,6 +19,7 @@ from src.database.connection import Base
 from src.services import recepcionist as controller_recepcionist
 from src.services import doctor as controller_doctor
 from src.services import admin as controller_admin
+from src.services import demo as controller_demo
 
 from src.exception.exceptions import raise_invalid_credentials
 from src.exception.exceptions import raise_error_data_base
@@ -70,8 +71,12 @@ def get_profile_datas(db: Session, id: int, role: str):
             type = "recepcionist"
             profileDatas = controller_recepcionist.get_recepcionist_id(db, id)
 
+        case "demo":
+            type = "demo"
+            profileDatas = controller_demo.get_demo_id(db, id)
+
     if not profileDatas:
-        raise_not_found("doctor", id)
+        raise_not_found("profileData", id)
 
     response = ResponseProfileDatas(role=type, employee=profileDatas)
 

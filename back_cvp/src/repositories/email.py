@@ -2,7 +2,7 @@ import smtplib
 from email.message import EmailMessage
 from ..security.config import settings
 
-async def send_email(dest: str, subject: str, body_html: str):
+def send_email(dest: str, subject: str, body_html: str):
     message = EmailMessage()
 
     message["Subject"] = subject

@@ -22,6 +22,7 @@ from src.schemas.return_messages_standart import ReturnMessageStandard
 
 from src.security.jwt import valide_token
 from src.security.jwt import valide_access_level_recepcionist
+from src.security.jwt import valide_acess_level_demo_recepcionist
 
 consultation_routes = APIRouter(prefix="/consultation", tags=["Consultas"])
 
@@ -30,7 +31,7 @@ consultation_routes = APIRouter(prefix="/consultation", tags=["Consultas"])
     "/preview",
     response_model=List[ConsultationResponsePreview],
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(valide_access_level_recepcionist)],
+    dependencies=[Depends(valide_acess_level_demo_recepcionist)],
 )
 def get_consultation_preview(date: date, db: Session = Depends(get_db)):
     return controller_consultation.get_all_consultation(db, date, None)
@@ -64,7 +65,7 @@ def get_consultation_access(
     "/hour_available/{doctor_id}/{verify_date}",
     response_model=List[VerfifyHourConsultationResponse],
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(valide_access_level_recepcionist)],
+    dependencies=[Depends(valide_acess_level_demo_recepcionist)],
 )
 def get_hour_consultation(
     doctor_id: int = Path(..., ge=1), verify_date: date = Path(), db: Session = Depends(get_db)
@@ -78,7 +79,7 @@ def get_hour_consultation(
     "/resume_consultations",
     response_model=CountConsultationResponse,
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(valide_access_level_recepcionist)],
+    dependencies=[Depends(valide_acess_level_demo_recepcionist)],
 )
 def get_count_consultation(date: date, db: Session = Depends(get_db)):
     return controller_consultation.get_count_consultation(db, date)
@@ -100,7 +101,7 @@ def post_consultation(consultation: ConsultationCreate, db: Session = Depends(ge
     "/{id_consultation}",
     response_model=ReturnMessageStandard,
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(valide_access_level_recepcionist)],
+    dependencies=[Depends(valide_acess_level_demo_recepcionist)],
 )
 def put_consultation(
     new_status: ConsultationNewStatus,

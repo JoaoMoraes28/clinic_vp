@@ -4,6 +4,7 @@ from sqlalchemy import select, update
 from src.database.models.admin import Admin
 from src.database.models.doctor import Doctor
 from src.database.models.recepcionist import Recepcionist
+from src.database.models.demo import Demo
 from src.database.connection import Base
 
 from src.schemas.auth import CreateAuth
@@ -46,7 +47,21 @@ def valide_credentials(db: Session, datas: CreateAuth):
             admin = db.execute(script_admin).mappings().first()
 
             if not admin:
-                return None
+                script_demo = select(
+                    Demo.id,
+                    Demo.name,
+                    Demo.password,
+                    Demo.email,
+                    Demo.photo,
+                    Demo.must_change_password,
+                ).where(Demo.email == datas.email)
+
+                demo = db.execute(script_demo).mappings().first()
+
+                if not demo:
+                    return None
+
+                return {"role": "demo", "employee": demo}
 
             return {"role": "admin", "employee": admin}
 

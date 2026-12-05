@@ -19,8 +19,8 @@ email_routes = APIRouter(prefix="/email", tags=["Email"])
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(valide_token)],
 )
-async def send_email(dest_email: SendEmail, db: Session = Depends(get_db)):
-    return await valide_send_email(dest_email, db)
+def send_email(dest_email: SendEmail, db: Session = Depends(get_db)):
+    return valide_send_email(dest_email, db)
 
 
 @email_routes.post(
@@ -29,5 +29,5 @@ async def send_email(dest_email: SendEmail, db: Session = Depends(get_db)):
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(valide_token)]
 )
-async def verify_code(credentials: CodePasswordEmailWrite, db: Session = Depends(get_db)):
-    return await verify_code_password_email(credentials, db)
+def verify_code(credentials: CodePasswordEmailWrite, db: Session = Depends(get_db)):
+    return verify_code_password_email(credentials, db)
