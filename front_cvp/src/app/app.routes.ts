@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Login } from './features/login/login';
+import { NotFound } from './features/not-found/not-found';
 import { MainLayout } from './layout/main-layout/main-layout';
 import { Agenda } from './features/recepcionist/agenda/agenda';
 import { Patients } from './features/recepcionist/patients/patients';
@@ -44,7 +45,16 @@ export const routes: Routes = [
             {
                 path: 'register_patient',
                 component: RegisterPatient
+            },
+            {
+                path: 'register_patient/:id_patient',
+                component: RegisterPatient
             }
         ]
+    },
+    {
+        path: '**',
+        component: NotFound,
+        title: 'Login'
     }
 ];

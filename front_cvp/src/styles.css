@@ -35,8 +35,8 @@ body {
 }
 
 output {
-  font-family: inherit;
-  font-size: inherit;
+    font-family: inherit;
+    font-size: inherit;
 }
 
 input:focus {
@@ -71,6 +71,22 @@ textarea:focus {
     }
 }
 
+@keyframes invalid-value {
+    0% {
+        transform: scale(1.0);
+    }
+
+    50% {
+        transform: scale(1.03);
+        color: var(--red-default);
+    }
+
+    0% {
+        transform: scale(1.0);
+    }
+
+}
+
 @layer components {
     .animate-roll {
         animation: roll-loading 1s ease-in-out forwards infinite;
@@ -78,5 +94,9 @@ textarea:focus {
 
     .animate-loading-bar {
         animation: loading-bar 3s ease-in-out forwards infinite;
+    }
+
+    .animate-invalid-value {
+        animation: invalid-value 2s ease-in-out forwards infinite;
     }
 }

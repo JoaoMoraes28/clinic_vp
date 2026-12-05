@@ -6,6 +6,28 @@ import { AdminResponseData } from '../admin/admin';
 import { RecepcionistResponseData } from '../recepcionist/recepcionist';
 import { DoctorData } from '../doctor/doctor';
 import { Token } from '../token/token';
+import { Address } from '../doctor/doctor';
+
+export interface Demo {
+    id: number;
+    name: string;
+    cpf: string;
+    phone: string;
+    email: string;
+    photo: string;
+    gender: string;
+    must_change_password: boolean;
+}
+
+export interface DemoResponseData {
+    demo: Demo;
+    address: Address;
+}
+
+export interface ChangePassword {
+    old_password: string;
+    new_password: string;
+}
 
 export interface CredentialsLogin {
     email: string;
@@ -27,6 +49,11 @@ export interface TokenDatas {
     exp: Date;
 }
 
+export interface TypeDemoProfile {
+    role: 'demo';
+    employee: DemoResponseData
+}
+
 export interface TypeAdminProfile {
     role: 'admin';
     employee: AdminResponseData
@@ -42,7 +69,7 @@ export interface TypeDoctorProfile {
     employee: DoctorData
 }
 
-export type ProfileData = TypeAdminProfile | TypeRecepcionistProfile | TypeDoctorProfile;
+export type ProfileData = TypeDemoProfile | TypeAdminProfile | TypeRecepcionistProfile | TypeDoctorProfile;
 
 @Injectable({
     providedIn: 'root'
@@ -68,6 +95,37 @@ export class Auth {
     async postLogin(credentials: CredentialsLogin): Promise<ResponseLogin | HttpErrorResponse | false> {
         try {
             return await firstValueFrom(this.http.post<ResponseLogin>(`${this.baseUrl}/login`, credentials));
+
+        } catch (error) {
+            if (error instanceof HttpErrorResponse) {
+                return error;
+            }
+
+            return false;
+        }
+    }
+
+    async changePassword(credentials: ChangePassword): Promise<boolean | HttpErrorResponse> {
+        try {
+            await firstValueFrom(this.http.patch(`${this.baseUrl}/password`, credentials, {headers: this.token.getAuthHeaders()}));
+
+            return true;
+
+
+        } catch (error) {
+            if (error instanceof HttpErrorResponse) {
+                return error;
+            }
+
+            return false;
+        }
+    }
+
+    async modifyMustChangePassword(): Promise<HttpErrorResponse | boolean> {
+        try {
+            await firstValueFrom(this.http.patch(`${this.baseUrl}/must_change_password`, null, {headers: this.token.getAuthHeaders()}));
+
+            return true;
 
         } catch (error) {
             if (error instanceof HttpErrorResponse) {

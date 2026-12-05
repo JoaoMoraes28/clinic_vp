@@ -1,0 +1,46 @@
+<div class="fixed flex justify-center items-center top-0 left-0 bg-black/40 w-screen h-screen z-98 backdrop-blur-xs">
+
+    <output class="flex flex-col items-center justify-between py-6 w-full h-full px-4 aspect-3/4 bg-(--bg-primary)
+        md:w-[55%] md:aspect-16/12 md:h-auto
+        lg:w-[40%] lg:aspect-16/10
+        xl:w-[40%] xl:aspect-16/11
+        2xl:w-1/3">
+        <h2 class="h-24 flex items-center text-(--blue-primary) text-2xl font-bold md:h-12">Redefinir senha</h2>
+        <form [formGroup]="profileFormCode()"
+            class="flex flex-1 w-full flex-col justify-between">
+            @if (isLoading()) {
+            <div class="w-full flex items-center flex-1">
+                <div class="w-full h-1/2 md:h-[85%] lg:h-[80%] 2xl:h-[70%]">
+                    <app-output-loading messageInput="Verificando código..." [bgColor]="'--white-default'">
+                    </app-output-loading>
+                </div>
+            </div>
+            }
+            @else {
+            <div class="w-full flex flex-col gap-12 flex-1 justify-center">
+                <label class="text-(--black-default) text-center md:mt-4 xl:mt-8">Insira o código que enviamos
+                    para <span class="font-bold">{{emailUser()}}</span> para prosseguir e redefinir sua senha.</label>
+                <div class="w-full flex flex-col justify-center pb-8 items-center">
+                    <p
+                        [className]="invalidCodeVisible() ? 'opacity-100 text-(--red-default) italic w-full text-start mb-2' : 'opacity-0'">
+                        Código inválido!</p>
+                    <input formControlName="code"
+                        class="w-full h-12 border border-(--blue-primary) px-2 text-center rounded-md"
+                        placeholder="1A2B3C" type="text">
+                </div>
+            </div>
+            }
+            <div class="flex flex-col px-6 gap-4 w-full md:flex-row md: justify-between">
+                <div class="w-full aspect-16/3 md:w-[47%] md:aspect-16/4">
+                    <app-cancel-button [buttonLabel]="'Cancelar'" [buttonType]="'button'"
+                        (clickFunction)="changeModalSetCode()"></app-cancel-button>
+                </div>
+                <div class="w-full aspect-16/3 md:w-[47%] md:aspect-16/4">
+                    <app-confirm-button (clickFunction)="verifyCode()" buttonType="button" [buttonLabel]="'Verificar'">
+                    </app-confirm-button>
+                </div>
+            </div>
+        </form>
+    </output>
+
+</div>

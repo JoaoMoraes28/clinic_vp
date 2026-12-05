@@ -3,7 +3,7 @@ import { ProfilePerson } from '../../../svg/profile-person/profile-person';
 import { InputDefault, Input } from '../../../shared/input/input';
 import { FormBuilder, Validators, ɵInternalFormsSharedModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmButton } from '../../../shared/button/confirm/confirm-button';
-import { FieldsetList, DatasList, FullDatasList } from '../../../shared/fieldset-list/fieldset-list';
+import { FieldsetList, FullDatasList } from '../../../shared/fieldset-list/fieldset-list';
 import { Cep } from '../../../repo/cep/cep';
 import { Patient, PatientRegister } from '../../../repo/patient/patient';
 import { Uf } from '../../../repo/uf/uf';
@@ -14,7 +14,9 @@ import { desactiveScroll } from '../../../utils/renderer-document';
 import { LoadingMessage } from '../../../services/loading-message/loading-message';
 import { ValideResponseApi } from '../../../services/valide-response/valide-response-api';
 import { Close } from '../../../svg/close/close';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { translateBloodTypeBr, translateCivilStateBr, translateGenderBr } from '../../../utils/translate-datas';
 
 @Component({
   imports: [ProfilePerson, Input, ɵInternalFormsSharedModule, ReactiveFormsModule, ConfirmButton, FieldsetList, Close],
@@ -25,6 +27,7 @@ export class RegisterPatient implements OnInit {
   formBuilder = inject(FormBuilder);
   private readonly render = inject(Renderer2);
   private readonly router = inject(Router);
+  private readonly activateRouter = inject(ActivatedRoute);
   private serviceCep = inject(Cep);
   private serviceUf = inject(Uf);
   private servicePatient = inject(Patient);
@@ -35,7 +38,10 @@ export class RegisterPatient implements OnInit {
 
   private imgProfile = viewChild<ElementRef>('profileImg');
 
+  isSubmitted = signal<boolean>(false);
   changeImgProfileView = signal<boolean>(true);
+  idPatientParams = signal<number | null>(null);
+  editButtonVisibility = signal<boolean>(false);
 
   private imgFile: File | null = null;
 
@@ -68,7 +74,7 @@ export class RegisterPatient implements OnInit {
       id: 'name',
       type: 'text',
       label: 'Nome',
-      placeholder: 'Angélica do Santos Silva',
+      placeholder: 'Paciente',
       validField: this.profileForm.controls.name.valid,
       errorMessage: 'Campo obrigatório',
       showArrow: false,
@@ -128,7 +134,7 @@ export class RegisterPatient implements OnInit {
       id: 'email',
       type: 'email',
       label: 'Email',
-      placeholder: 'carlosalmeida@gmail.com',
+      placeholder: 'usuarioa@email.com',
       validField: this.profileForm.controls.email.valid,
       errorMessage: 'Campo obrigatório',
       showArrow: false,
@@ -140,7 +146,7 @@ export class RegisterPatient implements OnInit {
       id: 'phone',
       type: 'text',
       label: 'Telefone',
-      placeholder: '(11) 93190-4819',
+      placeholder: '(11) 91234-5678',
       validField: this.profileForm.controls.phone.valid,
       errorMessage: 'Campo obrigatório',
       showArrow: false,
@@ -152,7 +158,7 @@ export class RegisterPatient implements OnInit {
       id: 'emergencyPhone',
       type: 'text',
       label: 'Telefone emergência',
-      placeholder: '(11) 93190-4819',
+      placeholder: '(11) 91234-5678',
       validField: this.profileForm.controls.emergencyPhone.valid,
       errorMessage: 'Campo obrigatório',
       showArrow: false,
@@ -384,16 +390,28 @@ export class RegisterPatient implements OnInit {
     }
   }
 
-  async onSubmit() {
+  cleanImgFile(): void {
+    this.imgFile = null;
+    this.changeImgProfileView.set(true);
+  }
+
+  async onSubmit(edit: boolean) {
+    this.isSubmitted.set(true);
+
     if (!this.profileForm.valid) {
-      console.log("Campos inválidos");
+      return;
 
     } else {
+      this.isSubmitted.set(false);
       this.loadingModal.setModalLoadingOpening(true);
 
       let urlProfileImg = null;
 
       if (this.imgFile != null) urlProfileImg = await this.serviceCloudinary.getUrlImgProfile(this.imgFile);
+
+      const imgProfile: HTMLImageElement = this.imgProfile()?.nativeElement;
+
+      if (imgProfile.src != null || imgProfile.src != '') urlProfileImg = imgProfile.src;
 
       const onlyNumbers = (valor: string | null | undefined): string | null => {
         if (!valor) return null;
@@ -402,7 +420,9 @@ export class RegisterPatient implements OnInit {
 
       const formValues = this.profileForm.value;
 
-      const newPatient: PatientRegister = {
+      const ufId: Uf[] = this.ufs.filter(it => it.abbreviation.includes(formValues.uf!));
+
+      const patientDatas: PatientRegister = {
         patient: {
           name: formValues.name!,
           professional: formValues.profession || null,
@@ -425,20 +445,19 @@ export class RegisterPatient implements OnInit {
           street: formValues.street!,
           number: formValues.number!,
           cep: onlyNumbers(formValues.cep)!,
-          uf_id: 0
+          uf_id: ufId[0].id
         }
       };
 
-      this.postPatient(newPatient, formValues.uf!);
+      if (edit)
+        this.putPatient(patientDatas);
+      else
+        this.postPatient(patientDatas);
 
     }
   }
 
-  private async postPatient(patient: PatientRegister, ufSelected: string) {
-    const ufId: Uf[] = this.ufs.filter(it => it.abbreviation.includes(ufSelected));
-
-    patient.address.uf_id = ufId[0].id;
-
+  private async postPatient(patient: PatientRegister): Promise<void> {
     const response = await this.servicePatient.postPatient(patient);
 
     this.loadingModal.setModalLoadingOpening(false);
@@ -447,6 +466,22 @@ export class RegisterPatient implements OnInit {
 
     if (isValid) {
       this.serviceModalResponse.constructorModalResponse(true, "Cadastro de Paciente", "Paciente cadastrado com sucesso", "Concluir", "recepcionist/patients/false");
+      desactiveScroll(false, this.render);
+    }
+  }
+
+  private async putPatient(patient: PatientRegister): Promise<void> {
+    if (!this.idPatientParams())
+      return;
+     
+    const response = await this.servicePatient.editPatient(patient, this.idPatientParams()!)
+
+    this.loadingModal.setModalLoadingOpening(false);
+
+    const isValid: boolean = await this.serviceValidate.valideResponse(response, "Editar Paciente");
+
+    if (isValid) {
+      this.serviceModalResponse.constructorModalResponse(true, "Editar Paciente", "Dados atualizados com sucesso", "Concluir", "recepcionist/patients/false");
       desactiveScroll(false, this.render);
     }
   }
@@ -489,6 +524,8 @@ export class RegisterPatient implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    desactiveScroll(true, this.render);
+
     this.profileForm.get('cpf')?.valueChanges.subscribe(value => {
       if (!value) return;
 
@@ -548,6 +585,67 @@ export class RegisterPatient implements OnInit {
     })
 
     await this.getUfs();
+
+    this.activateRouter.paramMap.subscribe((params) => {
+      const routeId = params.get('id_patient');
+
+      if (routeId) {
+        this.fillDatasPatientEdit(routeId);
+
+        this.editButtonVisibility.set(true);
+      }
+    })
+  }
+
+  async fillDatasPatientEdit(id: number | string): Promise<void> {
+    if (!Number(id)) {
+      this.serviceModalResponse.constructorModalResponse(true, "Edição de paciente", "ID inválido", "Registrar paciente", "recepcionist/register_patient");
+      
+      return;
+    }
+
+    const patient = await this.servicePatient.getPatient(Number(id))
+
+    this.idPatientParams.set(Number(id));
+
+    if (!patient || patient instanceof HttpErrorResponse) {
+      this.serviceModalResponse.constructorModalResponse(true, "Edição de paciente", "Paciente não encontrado", "Registrar paciente", "recepcionist/register_patient");
+
+      return;
+    }
+
+    const patientData = patient.patient;
+    const patientAddress = patient.address;
+
+    if (patientData.photo != null && patientData.photo != "") {
+      const img: HTMLImageElement = this.imgProfile()?.nativeElement;
+
+      img.src = patientData.photo;
+
+      this.changeImgProfileView.set(false);
+    }
+
+    this.profileForm.setValue({
+      name: patientData.name,
+      cpf: patientData.cpf,
+      civilState: translateCivilStateBr(patientData.civil_state),
+      gender: translateGenderBr(patientData.gender),
+      profession: patientData.professional,
+      email: patientData.email,
+      phone: patientData.phone,
+      emergencyPhone: patientData.phone_emergency,
+      height: patientData.height ? patientData.height.toString() : null,
+      weight: patientData.weight ? patientData.weight.toString() : null,
+      bornDate: patientData.born_date,
+      bloodType: translateBloodTypeBr(patientData.blood_type),
+      cep: patientAddress.cep,
+      city: patientAddress.city,
+      uf: patientAddress.uf_address,
+      district: patientAddress.district,
+      street: patientAddress.street,
+      number: patientAddress.number,
+      observations: patientData.notes
+    })
   }
 
   async getUfs(): Promise<void> {

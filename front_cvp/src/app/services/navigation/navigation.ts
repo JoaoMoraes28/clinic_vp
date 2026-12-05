@@ -1,5 +1,5 @@
-import { inject, Injectable, OnInit, Type } from '@angular/core';
-import { BehaviorSubject, filter, Observable } from 'rxjs';
+import { Injectable, Type } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { Consultation } from '../../svg/consultation/consultation';
 import { ScheduleConsultation } from '../../svg/schedule-consultation/schedule-consultation';
 import { Patients } from '../../svg/patients/patients';

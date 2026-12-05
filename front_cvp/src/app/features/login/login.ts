@@ -104,10 +104,12 @@ export class Login {
       const accountDatas: TokenDatas = jwtDecode(auth.token);
 
       localStorage.setItem("token", auth.token);
+      localStorage.setItem("token", auth.token);
       localStorage.setItem("accountName", accountDatas.name);
       localStorage.setItem("accountId", accountDatas.sub.toString());
       localStorage.setItem("accountEmail", accountDatas.email);
       localStorage.setItem("accountRole", accountDatas.role);
+      localStorage.setItem("accountId", accountDatas.sub.toString());
       localStorage.setItem("accountPhoto", auth.photo);
       localStorage.setItem("mustChangePassword", auth.must_change_password.toString());
 

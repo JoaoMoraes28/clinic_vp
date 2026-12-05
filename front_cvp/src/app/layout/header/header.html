@@ -1,0 +1,22 @@
+<header class="fixed flex justify-between z-98 items-center top-0 right-0 px-4 w-screen h-18 bg-(--white-default)/70 backdrop-blur-xl
+md:px-12
+lg:w-[calc(100vw-232px)] lg:px-10
+xl:w-[calc(100vw-288px)]">
+    <h1 class="text-2xl font-bold text-(--blue-dark)">{{title()}}</h1>
+    <div>
+        <button class="flex items-center gap-2" (click)="redirectUserProfile()">
+            <div
+                class="flex justify-center items-center rounded-full w-12 h-12 border-2 border-(--blue-dark)">
+                @if (true) {
+                <app-profile-person [colorIcon]="'var(--blue-dark)'" [height]="24" [width]="24">
+                </app-profile-person>
+                }
+                @else {
+                <img class="w-full h-full object-cover object-center rounded-full" [src]=""
+                    alt="Imagem de perfil do usuário logado.">
+                }
+            </div>
+            <span class="hidden md:block md:text-md md:text-(--blue-dark)">{{name()}}</span>
+        </button>
+    </div>
+</header>

@@ -54,7 +54,7 @@ export class ConsultationPreview {
       }
 
       desactiveScroll(false, this.renderer)
-      this.serviceModalResponse.constructorModalResponse(true, "Mudanca de Status de Consulta", `Status da consulta alterada para ${responseStatus}!`, "Concluir", '');
+      this.serviceModalResponse.constructorModalResponse(true, "Mudanca de Status de Consulta", `Status da consulta alterada para ${responseStatus}!`, "Concluir", null);
 
       this.closeModalConsultation();
 

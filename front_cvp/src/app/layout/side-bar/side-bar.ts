@@ -3,9 +3,10 @@ import { NavBarIcon } from './components/nav-bar-icon/nav-bar-icon';
 import { NavBarIconData, Navigation } from '../../services/navigation/navigation';
 import { ProfilePerson } from '../../svg/profile-person/profile-person';
 import { Router } from '@angular/router';
+import { LocalStorage } from '../../services/storage/local-storage';
 
 @Component({
-  imports: [NavBarIcon, ProfilePerson],
+  imports: [NavBarIcon],
   selector: 'app-side-bar',
   templateUrl: './side-bar.html',
 })
@@ -14,6 +15,7 @@ export class SideBar implements OnInit {
   private router = inject(Router);
   accountName = signal<string>("Usuário");
   accountPhoto = signal<string | null>(null);
+  private readonly serviceStorage = inject(LocalStorage);
 
   navBarIcons: NavBarIconData[] = this.navigation.getIconsNavBar();
 
@@ -21,13 +23,9 @@ export class SideBar implements OnInit {
     this.navigation.setActiveIcon(icon);
   }
 
-  redirectUserProfile(): void {
-    this.router.navigate(['/profile/user_profile']);
-  }
-
   ngOnInit(): void {
-    const name: string | null = localStorage.getItem("accountName");
-    const imageProfile: string | null = localStorage.getItem("accountPhoto");
+    const name: string | null = this.serviceStorage.getAccountName();
+    const imageProfile: string | null = this.serviceStorage.getAccountPhoto();
 
     if (imageProfile != 'null' && imageProfile != '') this.accountPhoto.set(imageProfile);
 

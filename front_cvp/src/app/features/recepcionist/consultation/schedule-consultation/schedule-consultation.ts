@@ -16,6 +16,7 @@ import { desactiveScroll } from '../../../../utils/renderer-document';
 import { ModalResponse } from '../../../../services/modal-response/modal-response';
 import { LoadingMessage } from '../../../../services/loading-message/loading-message';
 import { Router } from '@angular/router';
+import { formattedCPF, formattedPhone } from '../../../../utils/formatted-datas';
 
 @Component({
   imports: [Input, CancelButton, ConfirmButton, Close, ReactiveFormsModule, FieldsetList],
@@ -40,9 +41,9 @@ export class ScheduleConsultation implements OnInit {
     patient: ['', [Validators.required]],
     cpf: ['', [Validators.required, Validators.maxLength(14)]],
     phone: ['', [Validators.required, Validators.maxLength(15)]],
-    speciality: ['', [Validators.required]],
-    doctor: ['', [Validators.required]],
-    date: ['', [Validators.required]],
+    speciality: ['', { validators: [Validators.required], updateOn: 'blur' }],
+    doctor: ['', { validators: [Validators.required], updateOn: 'blur' }],
+    date: ['', { validators: [Validators.required], updateOn: 'blur' }],
     hour: ['', [Validators.required]],
     //-----------------------------------//
     patientId: ['', [Validators.required]],
@@ -50,6 +51,8 @@ export class ScheduleConsultation implements OnInit {
     doctorId: ['', [Validators.required]],
     medicalRecordId: ['', [Validators.required]]
   })
+
+  isSubmitted = signal<boolean>(false);
 
   patientList = signal<PatientPreview[]>([])
 
@@ -256,10 +259,13 @@ export class ScheduleConsultation implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
+    this.isSubmitted.set(true);
+    
     if (!this.profileForm.valid) {
-      console.log("Campos inválidos");
+      return;
 
     } else {
+       this.isSubmitted.set(false);
       this.serviceLoadingModal.setModalLoadingOpening(true);
 
       const consultationWrite: ConsultationWrite = {
@@ -294,6 +300,8 @@ export class ScheduleConsultation implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    console.log(this.profileForm.controls.patient.valid)
+
     const patients: PatientPreview[] | unknown = await this.servicePatient.getPatientsPreview();
 
     await this.getPatientsFormatter(patients);
@@ -335,9 +343,13 @@ export class ScheduleConsultation implements OnInit {
       if (patientChoice[0] && patientChoice.length == 1) {
         const idPatientString: string = patientChoice[0].id.toString();
         this.profileForm.get('patientId')?.setValue(idPatientString);
+        this.profileForm.get('cpf')?.setValue(formattedCPF(patientChoice[0].cpf));
+        this.profileForm.get('phone')?.setValue(formattedPhone(patientChoice[0].phone));
 
       } else {
         this.profileForm.get('patientId')?.setValue(null);
+        this.profileForm.get('cpf')?.setValue('');
+        this.profileForm.get('phone')?.setValue('');
       }
     })
 

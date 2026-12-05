@@ -1,41 +1,53 @@
-<div (click)="closeOnClickModalOptionsSelect($event)" class="px-4 pb-24 md:px-12
-        lg:py-8 lg:pb-0
-        2xl:px-24">
-    <header class="flex justify-center items-center">
+<div (click)="closeOnClickModalOptionsSelect($event)" class="px-2 pb-24 md:px-0
+        lg:py-8 lg:pb-0">
+    <header class="relative flex justify-center items-center">
         <button type="button" (click)="closeModalRegisterPatient()"
-            class="absolute right-6 top-4 md:right-20 md:top-6 xl:right-32">
+            class="absolute right-0 top-0 lg:hidden">
             <app-close iconColor="var(--blue-primary)" [width]="32" [height]="32">
             </app-close>
         </button>
-        <div class="border-2 border-(--blue-primary) w-38 h-38 flex rounded-full">
+        <button type="button" (click)="cleanImgFile()"
+            class="absolute left-0 top-0 w-10 flex justify-center items-center rounded-md aspect-square bg-(--blue-primary)
+                md:aspect-16/4 md:w-40 md:gap-2 hover:opacity-80">
+            <img src="images/erase.png" alt="Limpar imagem de perfil de paciente">
+            <label class="hidden md:block md:text-sm md:text-(--white-default)">Limpar imagem</label>
+        </button>
+        <div class="border-2 border-(--blue-primary) w-38 h-38 flex rounded-full
+            lg:w-56 lg:h-56
+            2xl:w-72 2xl:h-72">
             <input (change)="changeImgProfile($event.target)" id="fileInputImg" type="file" hidden>
             <label class="w-full h-full flex justify-center items-center rounded-full" for="fileInputImg">
 
-                <app-profile-person [hidden]="!changeImgProfileView()" [colorIcon]="'var(--blue-primary)'" [height]="72" [width]="72">
+                <app-profile-person [hidden]="!changeImgProfileView()" [colorIcon]="'var(--blue-primary)'" [height]="86"
+                    [width]="86">
                 </app-profile-person>
 
-                <img #profileImg [hidden]="changeImgProfileView()" class="w-full h-full rounded-full object-cover object-center" src=""
+                <img #profileImg [hidden]="changeImgProfileView()"
+                    class="w-full h-full rounded-full object-cover object-center" src=""
                     alt="Imagem de perfil escolhida">
 
             </label>
         </div>
     </header>
 
-    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="mt-12">
+    <form [formGroup]="profileForm" class="mt-12">
         <section class="flex flex-col gap-6 md:gap-8">
             <div>
-                <app-input [inputDatas]="inputsDatas[0]">
+                <app-input [isValidValue]="profileForm.controls.name.valid" [isSubmitted]="isSubmitted()"
+                    [inputDatas]="inputsDatas[0]">
                 </app-input>
             </div>
             <div class="flex flex-col gap-6
                     md:flex-row md:justify-between">
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[1]">
+                    <app-input [isValidValue]="profileForm.controls.cpf.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[1]">
                     </app-input>
                 </div>
 
                 <div id="civilState" (click)="openModalChoice(inputsDatas[2].id)" class="relative md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[2]">
+                    <app-input [isValidValue]="profileForm.controls.civilState.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[2]">
                     </app-input>
                     @if(inputsDatas[2].visibleList()) {
                     <div class="absolute top-11 w-full h-40 z-80">
@@ -48,7 +60,8 @@
             <div id="gender" class="flex flex-col gap-6
                             md:flex-row md:justify-between">
                 <div (click)="openModalChoice(inputsDatas[3].id)" class="relative md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[3]">
+                    <app-input [isValidValue]="profileForm.controls.gender.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[3]">
                     </app-input>
                     @if(inputsDatas[3].visibleList()) {
                     <div class="absolute top-11 w-full h-20 z-80">
@@ -59,45 +72,47 @@
                 </div>
 
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[4]">
+                    <app-input [isValidValue]="true" [isSubmitted]="isSubmitted()" [inputDatas]="inputsDatas[4]">
                     </app-input>
                 </div>
             </div>
             <div>
-                <app-input [inputDatas]="inputsDatas[5]">
+                <app-input [isValidValue]="true" [isSubmitted]="isSubmitted()" [inputDatas]="inputsDatas[5]">
                 </app-input>
             </div>
             <div class="flex flex-col gap-6
                     md:flex-row md:justify-between">
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[6]">
+                    <app-input [isValidValue]="profileForm.controls.phone.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[6]">
                     </app-input>
                 </div>
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[7]">
-                    </app-input>
-                </div>
-            </div>
-            <div class="flex flex-col gap-6
-                    md:flex-row md:justify-between">
-                <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[8]">
-                    </app-input>
-                </div>
-                <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[9]">
+                    <app-input [isValidValue]="true" [isSubmitted]="isSubmitted()" [inputDatas]="inputsDatas[7]">
                     </app-input>
                 </div>
             </div>
             <div class="flex flex-col gap-6
                     md:flex-row md:justify-between">
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[10]">
+                    <app-input [isValidValue]="true" [isSubmitted]="isSubmitted()" [inputDatas]="inputsDatas[8]">
+                    </app-input>
+                </div>
+                <div class="md:w-[47%]">
+                    <app-input [isValidValue]="true" [isSubmitted]="isSubmitted()" [inputDatas]="inputsDatas[9]">
+                    </app-input>
+                </div>
+            </div>
+            <div class="flex flex-col gap-6
+                    md:flex-row md:justify-between">
+                <div class="md:w-[47%]">
+                    <app-input [isValidValue]="profileForm.controls.bornDate.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[10]">
                     </app-input>
                 </div>
 
                 <div id="bloodType" (click)="openModalChoice(inputsDatas[11].id)" class="relative md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[11]">
+                    <app-input [isValidValue]="true" [isSubmitted]="isSubmitted()" [inputDatas]="inputsDatas[11]">
                     </app-input>
                     @if(inputsDatas[11].visibleList()) {
                     <div class="absolute top-11 w-full h-40 z-80">
@@ -113,32 +128,38 @@
             <h2 class="text-(--blue-primary) text-lg font-bold">Endereço <span
                     class="italic text-sm font-normal">(Digite o CEP primeiro para a busca de dados)</span></h2>
             <div>
-                <app-input (functionInput)="getCep($event)" [inputDatas]="inputsDatas[12]">
+                <app-input [isValidValue]="profileForm.controls.cep.valid" [isSubmitted]="isSubmitted()"
+                    (functionInput)="getCep($event)" [inputDatas]="inputsDatas[12]">
                 </app-input>
             </div>
             <div class="flex flex-col gap-6
                     md:flex-row md:justify-between">
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[13]">
+                    <app-input [isValidValue]="profileForm.controls.city.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[13]">
                     </app-input>
                 </div>
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[14]">
+                    <app-input [isValidValue]="profileForm.controls.uf.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[14]">
                     </app-input>
                 </div>
             </div>
             <div>
-                <app-input [inputDatas]="inputsDatas[15]">
+                <app-input [isValidValue]="profileForm.controls.district.valid" [isSubmitted]="isSubmitted()"
+                    [inputDatas]="inputsDatas[15]">
                 </app-input>
             </div>
             <div class="flex flex-col gap-6
                     md:flex-row md:justify-between">
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[16]">
+                    <app-input [isValidValue]="profileForm.controls.street.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[16]">
                     </app-input>
                 </div>
                 <div class="md:w-[47%]">
-                    <app-input [inputDatas]="inputsDatas[17]">
+                    <app-input [isValidValue]="profileForm.controls.number.valid" [isSubmitted]="isSubmitted()"
+                        [inputDatas]="inputsDatas[17]">
                     </app-input>
                 </div>
             </div>
@@ -157,10 +178,19 @@
 
         <div class="flex justify-center items-center w-full h-28">
             <div class="w-full h-14
-            lg:w-2/3 lg:h-auto lg:aspect-16/2
-            2xl:w-1/2 2xl:aspect-16/1.5">
-                <app-confirm-button [buttonLabel]="'Cadastrar'" [buttonType]="'submit'">
+            md:w-1/2
+            lg:w-1/3 lg:h-auto lg:aspect-16/2.5
+            2xl:aspect-16/2">
+                @if (editButtonVisibility()) {
+                <app-confirm-button [buttonLabel]="'Atualizar'" [buttonType]="'button'"
+                    (clickFunction)="onSubmit(true)">
                 </app-confirm-button>
+                }
+                @else {
+                <app-confirm-button [buttonLabel]="'Cadastrar'" [buttonType]="'button'"
+                    (clickFunction)="onSubmit(false)">
+                </app-confirm-button>
+                }
             </div>
         </div>
     </form>

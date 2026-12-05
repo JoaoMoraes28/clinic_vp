@@ -115,6 +115,9 @@ export class Agenda implements OnInit {
   }
 
   async updateConsultationAndResume(date: string) {
+    if (new Date(date).toString().includes('Invalid Date'))
+      return;
+
     await this.getResumeConsultation(date);
     await this.getConsultations(date);
   }

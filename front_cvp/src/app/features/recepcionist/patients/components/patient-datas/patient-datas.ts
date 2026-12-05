@@ -5,9 +5,10 @@ import { DataInformationLabel, InformationLabel } from '../../../../../shared/in
 import { ButtonAgendConsultation } from '../button-agend-consultation/button-agend-consultation';
 import { SelectedPatientConsultation } from '../../../../../services/select-patient/selected-patient-consultation';
 import { PatientPreview } from '../../../../../repo/patient/patient';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [Close, ProfilePerson, InformationLabel, ButtonAgendConsultation],
+  imports: [Close, ProfilePerson, InformationLabel, ButtonAgendConsultation, RouterLink],
   selector: 'app-patient-datas',
   templateUrl: './patient-datas.html',
 })
@@ -17,7 +18,7 @@ export class PatientDatas {
   patientPreview = input.required<PatientPreview>();
   changeIsOpening = output<void>();
   changeScheduleConsultationOpen = output<void>();
-  
+
   changeModalOpening(): void {
     this.selectedPatient.setPatientSelected(null);
     this.changeIsOpening.emit();

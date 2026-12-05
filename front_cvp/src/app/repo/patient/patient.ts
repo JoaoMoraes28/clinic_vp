@@ -90,8 +90,16 @@ export class Patient {
 
     async postPatient(patient: PatientRegister): Promise<PatientResponse | unknown> {
         try {
-            const response: PatientResponse = await firstValueFrom(this.http.post<PatientResponse>(this.urlBase, patient, { headers: this.headers.getAuthHeaders() }));
-            return response;
+            return await firstValueFrom(this.http.post<PatientResponse>(this.urlBase, patient, { headers: this.headers.getAuthHeaders() }));
+
+        } catch (error) {
+            return error;
+        }
+    }
+
+    async editPatient(patient: PatientRegister, id: number): Promise<PatientResponse | unknown> {
+        try {
+            return await firstValueFrom(this.http.put(`${this.urlBase}/${id}`, patient, { headers: this.headers.getAuthHeaders() }));
 
         } catch (error) {
             return error;
@@ -106,7 +114,7 @@ export class Patient {
         }
     }
 
-    async getPatient(id: number): Promise<PatientResponse | HttpErrorResponse | false > {
+    async getPatient(id: number): Promise<PatientResponse | HttpErrorResponse | false> {
         try {
             return await firstValueFrom(this.http.get<PatientResponse>(`${this.urlBase}/${id}`, { headers: this.headers.getAuthHeaders() }));
         } catch (error) {

@@ -28,6 +28,8 @@ export interface InputDefault {
 })
 export class Input {
   inputDatas = input.required<InputDefault>();
+  isValidValue = input.required<boolean>();
+  isSubmitted = input.required<boolean>();
   functionInput = output<string>();
 
   changeInputValue(value: string): void {
