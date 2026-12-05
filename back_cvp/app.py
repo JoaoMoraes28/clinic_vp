@@ -31,7 +31,7 @@ API_PREFIX = "/clinic_vp"
 
 app = FastAPI()
 
-origins = ["https://clinic-vp.vercel.app/"]
+origins = ["https://clinic-vp.vercel.app"]
 
 app.add_middleware(
     CORSMiddleware,
